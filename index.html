@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science Olympiad Anatomy Quiz</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #c0392b;
+            --bg-color: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background-color: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #f8f9fa;
+            border-color: var(--accent-color);
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .option-btn.incorrect {
+            background-color: #f8d7da;
+            border-color: var(--error-color);
+            color: var(--error-color);
+        }
+
+        .feedback-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid var(--accent-color);
+            display: none;
+        }
+
+        .feedback-section.success { border-left-color: var(--success-color); }
+        .feedback-section.error { border-left-color: var(--error-color); }
+
+        .citation {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            text-align: center;
+        }
+        
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-box">
+    <h1>Anatomy & Physiology Quiz</h1>
+    
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div id="question-container">
+        <div class="question-text" id="question-text">Loading question...</div>
+        <div class="options-container" id="options-box">
+            </div>
+    </div>
+
+    <div class="feedback-section" id="feedback">
+        <strong id="feedback-title"></strong>
+        <p id="feedback-text"></p>
+        <p class="citation" id="feedback-citation"></p>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="next-btn" style="display: none;">Next Question</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "What is the typical thickness of 'thin' skin on most of the body?",
+            options: ["0.1 - 0.5 mm", "1 - 2 mm", "3 - 4 mm", "Up to 6 mm"],
+            answer: 1,
+            explanation: "Thin skin is 1-2 mm on most of the body, and even thinner (0.5 mm) on eyelids.",
+            cite: "Source 2"
+        },
+        {
+            q: "Which specific layer of the epidermis is found ONLY in thick skin (palms and soles)?",
+            options: ["Stratum corneum", "Stratum granulosum", "Stratum lucidum", "Stratum spinosum"],
+            answer: 2,
+            explanation: "The Stratum lucidum consists of 3-5 layers of clear, flat, dead keratinocytes and is only found in the palms and soles.",
+            cite: "Source 4"
+        },
+        {
+            q: "Which epidermal cells make up 90% of the epidermis and produce a fibrous protein for waterproofing?",
+            options: ["Melanocytes", "Langerhans cells", "Keratinocytes", "Merkel cells"],
+            answer: 2,
+            explanation: "Keratinocytes make up 90% of epidermal cells and produce keratin, which protects and waterproofs the skin.",
+            cite: "Source 3"
+        },
+        {
+            q: "Which type of arthritis is an autoimmune disease driven by the immune system?",
+            options: ["Osteoarthritis", "Gout", "Rheumatoid arthritis", "Septic arthritis"],
+            answer: 2,
+            explanation: "Rheumatoid arthritis is characterized by the immune system attacking the joints, leading to inflammation and thickened synovial membranes.",
+            cite: "Source 6, 7"
+        },
+        {
+            q: "Tennis elbow affects which specific bony structure?",
+            options: ["Medial epicondyle of the humerus", "Lateral epicondyle of the humerus", "Olecranon process", "Radial head"],
+            answer: 1,
+            explanation: "Tennis elbow (lateral epicondylitis) affects the Lateral epicondyle of the humerus.",
+            cite: "Source 25"
+        },
+        {
+            q: "What is the medical term for the anterior deviation of the thoracic spine (often called hunchback)?",
+            options: ["Scoliosis", "Lordosis", "Kyphosis", "Spondylosis"],
+            answer: 2,
+            explanation: "Kyphosis is the anterior deviation of the thoracic spine.",
+            cite: "Source 19"
+        },
+        {
+            q: "Which cells are responsible for dissolving old or damaged bone tissue?",
+            options: ["Osteoblasts", "Osteocytes", "Osteoclasts", "Chondrocytes"],
+            answer: 2,
+            explanation: "Osteoclasts break down (resorb) old bone tissue so it can be replaced.",
+            cite: "Source 37"
+        },
+        {
+            q: "What triggers the release of Parathyroid Hormone (PTH)?",
+            options: ["High blood calcium", "Low blood calcium", "High blood sugar", "Low blood sugar"],
+            answer: 1,
+            explanation: "PTH is released by the parathyroid glands in response to low calcium levels in the blood.",
+            cite: "Source 54"
+        },
+        {
+            q: "Golfer's elbow affects which bony landmark?",
+            options: ["Lateral epicondyle", "Medial epicondyle", "Distal radius", "Proximal ulna"],
+            answer: 1,
+            explanation: "Golfer's elbow affects the Medial epicondyle of the humerus.",
+            cite: "Source 28"
+        },
+        {
+            q: "Which layer of the epidermis contains cells that are actively dividing to form new cells?",
+            options: ["Stratum corneum", "Stratum lucidum", "Stratum granulosum", "Stratum basale"],
+            answer: 3,
+            explanation: "The Stratum basale (or stratum germinativum) is where new cells are formed.",
+            cite: "Source 4"
+        },
+        {
+            q: "What is the function of Langerhans cells in the epidermis?",
+            options: ["Produce pigment", "Provide sensation of touch", "Participate in immune responses", "Waterproof the skin"],
+            answer: 2,
+            explanation: "Langerhans cells arise from red bone marrow and participate in immune responses.",
+            cite: "Source 3"
+        },
+        {
+            q: "Which pigment is a precursor to Vitamin A and contributes a yellow-orange color to skin?",
+            options: ["Melanin", "Hemoglobin", "Carotene", "Keratin"],
+            answer: 2,
+            explanation: "Carotene is a yellow-orange pigment found in the stratum corneum and fatty areas; it is a precursor of Vitamin A.",
+            cite: "Source 5"
+        },
+        {
+            q: "Which structure in the hair follicle houses the papilla and blood vessels that nourish the hair?",
+            options: ["Shaft", "Bulb", "Cuticle", "Arrector pili"],
+            answer: 1,
+            explanation: "The Bulb houses the papilla which contains blood vessels to nourish the growing hair follicle.",
+            cite: "Source 5"
+        },
+        {
+            q: "What type of arthritis is characterized by the accumulation of uric acid crystals?",
+            options: ["Rheumatoid arthritis", "Osteoarthritis", "Gout", "Septic arthritis"],
+            answer: 2,
+            explanation: "Gout is characterized by uric acid crystals depositing in the joint, often affecting the big toe.",
+            cite: "Source 8, 10"
+        },
+        {
+            q: "What is the medical term for a lateral deviation of the spine?",
+            options: ["Kyphosis", "Scoliosis", "Lordosis", "Stenosis"],
+            answer: 1,
+            explanation: "Scoliosis is the lateral (sideways) deviation of the spine.",
+            cite: "Source 16"
+        },
+        {
+            q: "The Anterior Cruciate Ligament (ACL) is found in which joint?",
+            options: ["Shoulder", "Elbow", "Hip", "Knee"],
+            answer: 3,
+            explanation: "The ACL is a key ligament found in the knee.",
+            cite: "Source 45"
+        },
+        {
+            q: "What is the primary function of Osteoblasts?",
+            options: ["Break down bone", "Form new bone tissue", "Transport oxygen", "Fight infection"],
+            answer: 1,
+            explanation: "Osteoblasts form new bone tissue and add growth to existing bone.",
+            cite: "Source 34"
+        },
+        {
+            q: "What happens when RANKL binds to the RANK receptor?",
+            options: ["It kills osteoclasts", "It stimulates osteoblast formation", "It stimulates osteoclast activation and survival", "It stops bone resorption"],
+            answer: 2,
+            explanation: "RANKL binding to RANK stimulates the differentiation, activation, survival, and fusion of osteoclasts (bone-removing cells).",
+            cite: "Source 40, 41"
+        },
+        {
+            q: "What is the anterior deviation of the lumbar spine called?",
+            options: ["Scoliosis", "Kyphosis", "Lordosis", "Herniation"],
+            answer: 2,
+            explanation: "Lordosis is the anterior deviation of the lumbar spine (swayback).",
+            cite: "Source 22"
+        },
+        {
+            q: "Which epidermal layer releases a lipid-rich secretion that acts as a water sealant?",
+            options: ["Stratum spinosum", "Stratum granulosum", "Stratum corneum", "Stratum basale"],
+            answer: 1,
+            explanation: "The Stratum granulosum contains cells that secrete a lipid-rich substance acting as a water sealant.",
+            cite: "Source 4"
+        },
+        {
+            q: "Septic arthritis is caused by:",
+            options: ["Wear and tear", "Autoimmune attack", "Joint infection", "Uric acid buildup"],
+            answer: 2,
+            explanation: "Septic arthritis is the medical term for a joint infection.",
+            cite: "Source 31"
+        },
+        {
+            q: "Which smooth muscle is responsible for causing goosebumps?",
+            options: ["Orbicularis oris", "Arrector pili", "Masseter", "Stapedius"],
+            answer: 1,
+            explanation: "The Arrector pili is a smooth muscle extending from the dermis to the hair follicle that causes hair to stand up.",
+            cite: "Source 5"
+        },
+        {
+            q: "Which layer of the epidermis consists of 8-10 layers of keratinocytes and provides strength and flexibility?",
+            options: ["Stratum basale", "Stratum spinosum", "Stratum lucidum", "Stratum corneum"],
+            answer: 1,
+            explanation: "The Stratum spinosum consists of 8-10 layers of keratinocytes and gives the skin strength and flexibility.",
+            cite: "Source 4"
+        },
+        {
+            q: "What percentage of epidermal cells are Melanocytes?",
+            options: ["90%", "25%", "8%", "1%"],
+            answer: 2,
+            explanation: "Melanocytes make up about 8% of epidermal cells.",
+            cite: "Source 3"
+        },
+        {
+            q: "In which layer of the epidermis are nuclei and organelles destroyed by lysosomes?",
+            options: ["Stratum corneum", "Stratum granulosum", "Stratum basale", "Stratum spinosum"],
+            answer: 0,
+            explanation: "In the Stratum corneum, nuclei and organelles are destroyed by lysosomes and cells fill with keratin.",
+            cite: "Source 4"
+        },
+        {
+            q: "Osteoarthritis is primarily caused by:",
+            options: ["Infection", "Autoimmune reaction", "Joint degeneration/aging", "Crystal deposits"],
+            answer: 2,
+            explanation: "Osteoarthritis is age-related and caused by joint degeneration and cartilage loss.",
+            cite: "Source 13"
+        },
+        {
+            q: "Which knee structure acts as a shock absorber and can tear?",
+            options: ["Patella", "Meniscus", "Femur", "Fibula"],
+            answer: 1,
+            explanation: "The medial and lateral menisci are cartilage structures in the knee that can tear.",
+            cite: "Source 50"
+        },
+        {
+            q: "What does PTH do to the kidneys?",
+            options: ["Increases calcium clearance", "Reduces calcium clearance", "Stops Vitamin D activation", "Increases water excretion"],
+            answer: 1,
+            explanation: "PTH reduces Calcium clearance (stops it from leaving in urine) and activates Vitamin D.",
+            cite: "Source 56"
+        },
+        {
+            q: "Merkel cells are found in the deepest layer of the epidermis and function in:",
+            options: ["Sensation of touch", "Producing melanin", "Fighting bacteria", "Growing hair"],
+            answer: 0,
+            explanation: "Merkel cells are found in the deepest layer and, along with tactile discs, function in the sensation of touch.",
+            cite: "Source 3"
+        },
+        {
+            q: "Which pigment is found in red blood cells and carries oxygen?",
+            options: ["Melanin", "Carotene", "Hemoglobin", "Myoglobin"],
+            answer: 2,
+            explanation: "Hemoglobin is the oxygen-carrying pigment in red blood cells that can influence skin color.",
+            cite: "Source 5"
+        },
+        {
+            q: "The hair matrix is responsible for:",
+            options: ["Touch sensation", "Hair growth and producing new hair", "Lubricating the hair", "Pulling the hair upright"],
+            answer: 1,
+            explanation: "The matrix is responsible for hair growth and produces new hair.",
+            cite: "Source 5"
+        },
+        {
+            q: "Where is 'Thick Skin' up to 6 mm thick found?",
+            options: ["Eyelids", "Back", "Palms of hands and soles of feet", "Scalp"],
+            answer: 2,
+            explanation: "Thick skin (up to 6mm) covers the palms of hands and soles of feet.",
+            cite: "Source 2"
+        },
+        {
+            q: "Which part of the hair anatomy projects from the skin surface?",
+            options: ["Root", "Shaft", "Follicle", "Bulb"],
+            answer: 1,
+            explanation: "The Shaft is the portion of the hair that projects from the skin surface.",
+            cite: "Source 5"
+        },
+        {
+            q: "What is the alternate name for Stratum Basale?",
+            options: ["Stratum lucidum", "Stratum corneum", "Stratum germinativum", "Stratum granulosum"],
+            answer: 2,
+            explanation: "Stratum basale is also referred to as stratum germinativum.",
+            cite: "Source 4"
+        },
+        {
+            q: "Denosumab inhibits bone resorption by blocking the interaction between:",
+            options: ["Calcium and Vitamin D", "RANKL and RANK", "PTH and Kidneys", "Osteoblasts and Osteocytes"],
+            answer: 1,
+            explanation: "Denosumab binds to RANKL, blocking its interaction with RANK, thus inhibiting osteoclast formation.",
+            cite: "Source 42 (Diagram)"
+        },
+        {
+            q: "The MCL (Medial Collateral Ligament) is located in the:",
+            options: ["Shoulder", "Elbow", "Wrist", "Knee"],
+            answer: 3,
+            explanation: "The Medial Collateral Ligament (MCL) is a ligament in the knee that can tear.",
+            cite: "Source 47"
+        },
+        {
+            q: "Which factor exerts primary control over melanocyte synthesis of melanin?",
+            options: ["Diet", "Genes", "Hydration", "Sleep"],
+            answer: 1,
+            explanation: "Genes exert primary control over the melanocytes' synthesis of melanin.",
+            cite: "Source 5 (Diagram)"
+        },
+        {
+            q: "What effect does PTH have on bones?",
+            options: ["It causes them to store calcium", "It causes them to release calcium", "It increases bone density", "It stops osteoclasts"],
+            answer: 1,
+            explanation: "PTH causes bones to release calcium into the bloodstream.",
+            cite: "Source 56"
+        },
+        {
+            q: "Hair root plexus consists of dendrites of neurons sensitive to:",
+            options: ["Heat", "Pain", "Touch", "Cold"],
+            answer: 2,
+            explanation: "The hair root plexus consists of dendrites of neurons which are sensitive to touch.",
+            cite: "Source 5"
+        },
+        {
+            q: "Does thick skin contain hair?",
+            options: ["Yes, always", "No, it is hairless", "Only on the palms", "Only on the soles"],
+            answer: 1,
+            explanation: "Thick skin (palms and soles) is hairless.",
+            cite: "Source 2"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let quizContainer = document.getElementById('quiz-box');
+    let questionContainer = document.getElementById('question-container');
+    let questionText = document.getElementById('question-text');
+    let optionsBox = document.getElementById('options-box');
+    let feedbackSection = document.getElementById('feedback');
+    let nextBtn = document.getElementById('next-btn');
+    let progressBar = document.getElementById('progress');
+
+    function loadQuestion() {
+        const currentQ = questions[currentQuestionIndex];
+        
+        // Reset UI
+        feedbackSection.style.display = 'none';
+        feedbackSection.className = 'feedback-section';
+        nextBtn.style.display = 'none';
+        nextBtn.disabled = true;
+        
+        // Update Progress
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        progressBar.style.width = `${progressPercent}%`;
+
+        // Set Text
+        questionText.textContent = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+        optionsBox.innerHTML = '';
+
+        // Create Options
+        currentQ.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsBox.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex, selectedBtn) {
+        const currentQ = questions[currentQuestionIndex];
+        const buttons = optionsBox.querySelectorAll('.option-btn');
+        
+        // Disable all buttons
+        buttons.forEach(btn => btn.disabled = true);
+
+        const isCorrect = selectedIndex === currentQ.answer;
+        
+        if (isCorrect) {
+            selectedBtn.classList.add('correct');
+            feedbackSection.classList.add('success');
+            document.getElementById('feedback-title').textContent = "Correct!";
+            score++;
+        } else {
+            selectedBtn.classList.add('incorrect');
+            buttons[currentQ.answer].classList.add('correct');
+            feedbackSection.classList.add('error');
+            document.getElementById('feedback-title').textContent = "Incorrect";
+        }
+
+        document.getElementById('feedback-text').textContent = currentQ.explanation;
+        document.getElementById('feedback-citation').textContent = `[${currentQ.cite}]`;
+        
+        feedbackSection.style.display = 'block';
+        nextBtn.style.display = 'block';
+        nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener('click', () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    });
+
+    function showResults() {
+        quizContainer.innerHTML = `
+            <div class="result-card">
+                <h1>Quiz Complete!</h1>
+                <p>Your Score:</p>
+                <div class="score-display">${score} / ${questions.length}</div>
+                <p>${Math.round((score / questions.length) * 100)}%</p>
+                <button class="btn" onclick="location.reload()">Restart Quiz</button>
+            </div>
+        `;
+    }
+
+    // Initialize
+    loadQuestion();
+</script>
+
+</body>
+</html>
